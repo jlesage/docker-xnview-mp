@@ -74,13 +74,8 @@ curl -# -L -f ${XNVIEW_MP_URL} | tar xz --strip 1 -C "$XNVIEW_MP_INSTALL_DIR"
 rm -r \
     "$XNVIEW_MP_INSTALL_DIR"/lib/wayland* \
     "$XNVIEW_MP_INSTALL_DIR"/lib/platformthemes/libqgtk3.so \
-    "$XNVIEW_MP_INSTALL_DIR"/qml/Qt/labs/animation \
-    "$XNVIEW_MP_INSTALL_DIR"/qml/QtLocation/libdeclarative_locationplugin.so \
-    "$XNVIEW_MP_INSTALL_DIR"/qml/QtPositioning/libpositioningquickplugin.so \
-    "$XNVIEW_MP_INSTALL_DIR"/qml/QtQuick/Controls/Basic \
-    "$XNVIEW_MP_INSTALL_DIR"/qml/QtQuick/Controls/Fusion \
-    "$XNVIEW_MP_INSTALL_DIR"/qml/QtQuick/Controls/libqtquickcontrols2plugin.so \
-    "$XNVIEW_MP_INSTALL_DIR"/qml/QtQuick/Templates \
+
+find "$XNVIEW_MP_INSTALL_DIR" -type f -name '*.debug' -delete
 
 ln -s libOpenEXR.so "$XNVIEW_MP_INSTALL_DIR"/Plugins/libOpenEXR-3_2.so.29
 ln -s libOpenEXRCore-3_2.so "$XNVIEW_MP_INSTALL_DIR"/Plugins/libOpenEXRCore-3_2.so.29
@@ -176,10 +171,12 @@ do
     echo "  -> Setting rpath of $FILE..."
     patchelf --set-rpath '$ORIGIN/../../lib:$ORIGIN/../../Plugins' "$FILE"
 done
-find "$XNVIEW_MP_INSTALL_DIR"/qml/*/ -type f | xargs file | grep "LSB shared object" | cut -d : -f 1 | while read FILE
+find "$XNVIEW_MP_INSTALL_DIR"/qml -type f | xargs file | grep "LSB shared object" | cut -d : -f 1 | while read FILE
 do
+    plugin_dir="$(dirname "$FILE")"
+    rel="$(realpath --relative-to="$plugin_dir" "$XNVIEW_MP_INSTALL_DIR")"
     echo "  -> Setting rpath of $FILE..."
-    patchelf --set-rpath '$ORIGIN/../../lib:$ORIGIN/../../Plugins' "$FILE"
+    patchelf --set-rpath "\$ORIGIN/${rel}/lib:\$ORIGIN/${rel}/Plugins" "$FILE"
 done
 
 log "Creating rootfs..."

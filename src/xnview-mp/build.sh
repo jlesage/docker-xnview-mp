@@ -41,6 +41,7 @@ apt-get install -y --no-install-recommends \
     libgstreamer1.0-0 \
     libgstreamer-plugins-base1.0-0 \
     libheif1 \
+    libssl3 \
     libpulse0 \
     libpulse-mainloop-glib0 \
     libwayland-client0 \
@@ -91,6 +92,8 @@ EXTRA_LIBS="
     /lib/x86_64-linux-gnu/libnss_files
     /lib/x86_64-linux-gnu/libnss_compat
     /usr/lib/x86_64-linux-gnu/libheif
+    /usr/lib/x86_64-linux-gnu/libssl.so.3
+    /usr/lib/x86_64-linux-gnu/libcrypto.so.3
 "
 
 # GLX support Adds ~150MB to the image.
